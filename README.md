@@ -1,2 +1,2 @@
 # NFTR
-The code will comming soon!
+The code will coming soon!
