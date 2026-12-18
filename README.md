@@ -1,14 +1,11 @@
 # NFTR
 
 **NFTR: From Provable Mode-Averaging to Geodesic Subgoal Selection in Offline Goal-Conditioned RL**  
-**ICLR 2027** · [Paper on arXiv](https://arxiv.org/abs/2607.07855) · [Publication page](https://erdemtbao.github.io/publication/2026-nftr)
-
-Erdemt Bao<sup>*</sup>, Xing Lei<sup>*†</sup>, Jun Chen, Xuetao Zhang, Donglin Wang  
-<sup>*</sup> Equal contribution · <sup>†</sup> Corresponding author
+**ICLR 2027** · [paper](https://arxiv.org/abs/2607.07855)
 
 NFTR learns a hierarchical policy from previously collected trajectories. Imagine two routes around a wall. A policy that averages their intermediate destinations can point directly into the wall. NFTR models multiple possible subgoals and uses learned distances to favor those that make progress along a short route to the goal.
 
-[Quick start](#quick-start) · [Training](#training) · [How NFTR works](#how-nftr-works) · [Evaluation and checkpoints](#evaluation-and-checkpoints) · [Citation](#citation)
+[Quick start](#quick-start) · [Training](#training) · [How NFTR works](#how-nftr-works) · [Citation](#citation)
 
 ## Quick start
 
@@ -99,43 +96,6 @@ $$
 \log \omega = \alpha [V(w,g)-V(s,g)] - \kappa \, \min\{c, [d(s,w)+d(w,g)-d(s,g)]_+\}.
 $$
 
-The second term penalizes a detour through $w$. The implementation stops gradients through both scores during policy fitting. See [the NFTR agent](./impls/agents/nftr.py) and [network definitions](./impls/utils/networks.py).
-
-| Agent option | Default | Purpose |
-| --- | ---: | --- |
-| `--agent.subgoal_steps` | 25 | Lookahead for trajectory targets |
-| `--agent.rep_dim` | 10 | Dimension of the subgoal representation |
-| `--agent.high_nf_num_blocks` | 4 | Number of flow coupling blocks |
-| `--agent.high_alpha` | 3.0 | Weight on value improvement |
-| `--agent.rwdr_kappa` | 1.0 | Strength of the detour penalty |
-| `--agent.rwdr_slack_clip` | 10.0 | Upper bound on slack. A nonpositive value disables clipping. |
-| `--agent.batch_size` | 1024 | Transitions per update |
-
-## Evaluation and checkpoints
-
-[The training loop](./impls/main.py) runs 1,000,000 updates by default. It evaluates after the first update and every 100,000 updates thereafter. The default is 20 episodes per task. Video episodes are excluded from the success statistics. The default evaluation temperature is zero for the low-level actor, while the flow still samples high-level noise.
-
-| Output in `<save_dir>/OGBench/<run_group>/<run_name>/` | Contents |
-| --- | --- |
-| `flags.json` | Resolved run and agent configuration |
-| `train.csv` | Training, validation, and timing metrics every 5,000 updates by default |
-| `eval.csv` | Per-task success and `evaluation/overall_success`, the mean over evaluated tasks |
-| `params_<step>.pkl` | Agent state saved every `--save_interval` updates, by default every 1,000,000 |
-
-The default save directory is `exp/` relative to the working directory. [Weights & Biases logging](./impls/utils/log_utils.py) runs offline by default in a temporary directory. Keep the CSV files and configuration with your results.
-
-To continue from a trusted checkpoint, repeat the training command with matching model settings and add `--restore_path=/path/to/run_directory --restore_epoch=1000000` for `params_1000000.pkl`. The path must match exactly one directory. A new run starts its logging counter at step 1. Only load checkpoints you trust because the loader uses Python pickle.
-
-## Repository guide
-
-| Path | Contents |
-| --- | --- |
-| [impls/agents/nftr.py](./impls/agents/nftr.py) | NFTR losses, updates, sampling, and default configuration |
-| [impls/utils/](./impls/utils/) | Dataset sampling, network modules, evaluation, and logging |
-| [impls/hyperparameters.sh](./impls/hyperparameters.sh) | OGBench baseline commands |
-| [ogbench/](./ogbench/) | Benchmark environments, assets, and dataset loaders |
-| [data_gen_scripts/](./data_gen_scripts/) | Optional data generation tools. Pre-collected datasets download automatically. |
-
 ## Citation
 
 If you use NFTR in your research, please cite the paper.
@@ -143,7 +103,7 @@ If you use NFTR in your research, please cite the paper.
 ```bibtex
 @inproceedings{bao2027nftr,
   title     = {{NFTR}: From Provable Mode-Averaging to Geodesic Subgoal Selection in Offline Goal-Conditioned {RL}},
-  author    = {Bao, Erdemt and Lei, Xing and Chen, Jun and Zhang, Xuetao and Wang, Donglin},
+  author={Erdemt Bao and Xing Lei and Jun Chen and Xuetao Zhang and Donglin Wang},
   booktitle = {International Conference on Learning Representations},
   year      = {2027},
   url       = {https://arxiv.org/abs/2607.07855}
